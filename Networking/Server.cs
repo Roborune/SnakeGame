@@ -14,6 +14,7 @@ public static class Server
     /// <summary>
     ///   Wait on a TcpListener for new connections. Alert the main program
     ///   via a callback (delegate) mechanism.
+    
     /// </summary>
     /// <param name="handleConnect">
     ///   Handler for what the user wants to do when a connection is made.

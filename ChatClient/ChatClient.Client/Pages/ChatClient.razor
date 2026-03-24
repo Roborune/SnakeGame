@@ -73,10 +73,7 @@
     /// </summary>
     private string MessageDisplayTextAreaData
     {
-        get
-        {
-            return string.Join( "\n", _allMessages );
-        }
+        get { return string.Join("\n", _allMessages); }
     }
 
     /// <summary>
@@ -102,13 +99,13 @@
     {
         try
         {
-            _network.Connect( _serverNameOrAddress, _serverPort );
+            _network.Connect(_serverNameOrAddress, _serverPort);
 
             // Communicating with the server needs to be asynchronous so that the UI thread 
             // can continue drawing.
-            new Thread( () =>
+            new Thread(() =>
             {
-                while ( _network.IsConnected )
+                while (_network.IsConnected)
                 {
                     try
                     {
@@ -117,25 +114,24 @@
                         message = $"{DateTime.Now:HH:mm tt} - {message}";
                         lock (_allMessages)
                         {
-                            _allMessages.Insert( 0, message );
+                            _allMessages.Insert(0, message);
                         }
 
                         // Since we are changing the UI from another thread, we need to 
                         // use the dispatcher for StateHasChanged
-                        InvokeAsync( StateHasChanged );
+                        InvokeAsync(StateHasChanged);
                     }
                     catch
                     {
                         // add anything needed here to handle a disconnection from the server
                     }
                 }
-            } ).Start();
+            }).Start();
         }
         catch
         {
             // add anything needed here to handle a failure to connect
         }
-
     }
 
     /// <summary>
@@ -143,11 +139,11 @@
     ///   to the server.
     /// </summary>
     /// <param name="e"> Event data containing the message. </param>
-    private void HandleSendMessage( ChangeEventArgs e )
+    private void HandleSendMessage(ChangeEventArgs e)
     {
-        if ( e.Value != null )
+        if (e.Value != null)
         {
-            _network.Send( $"{e.Value}" );
+            _network.Send($"{e.Value}");
         }
     }
 
