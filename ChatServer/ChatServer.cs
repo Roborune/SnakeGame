@@ -17,9 +17,9 @@ public abstract class ChatServer
     /// <summary>
     ///   The main program.
     /// </summary>
-    private static void Main(string[] _)
+    private static void Main( string[] _ )
     {
-        Server.StartServer(HandleConnect, 11_000);
+        Server.StartServer( HandleConnect, 11_000 );
         Console.Read(); // don't stop the program.
     }
 
@@ -30,20 +30,22 @@ public abstract class ChatServer
     ///   </pre>
     /// </summary>
     ///
-    private static void HandleConnect(NetworkConnection connection)
+    private static void HandleConnect( NetworkConnection connection )
     {
+        Console.WriteLine("Connection received");
         // handle all messages until disconnect.
         try
         {
-            while (true)
+            while ( true )
             {
                 var message = connection.ReadLine();
 
-                connection.Send("thanks!");
+                connection.Send( "thanks!" );
             }
         }
-        catch (Exception)
+        catch ( Exception )
         {
+            Console.WriteLine("testHandleConnect");
             // do anything necessary to handle a disconnected client in here
         }
     }
