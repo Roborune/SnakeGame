@@ -143,7 +143,14 @@
     {
         if (e.Value != null)
         {
-            _network.Send($"{e.Value}");
+            try
+            {
+                _network.Send($"{e.Value}");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(e.Value + "   " + ex);
+            }
         }
     }
 
