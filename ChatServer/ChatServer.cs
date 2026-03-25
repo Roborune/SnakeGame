@@ -19,7 +19,10 @@ public abstract class ChatServer
     /// </summary>
     private static void Main(string[] _)
     {
-        _clients = new HashSet<NetworkConnection>();
+        lock (_clients)
+        {
+            _clients = new HashSet<NetworkConnection>();
+        }
         Server.StartServer(HandleConnect, 11_000);
         Console.Read(); // don't stop the program.
     }
@@ -59,11 +62,12 @@ public abstract class ChatServer
                 }
             }
         }
-        catch (Exception)
+        catch (Exception) // End connection on exception
         {
             lock (_clients)
             {
                 _clients.Remove(connection);
+                connection.Disconnect();
             }
         }
     }
