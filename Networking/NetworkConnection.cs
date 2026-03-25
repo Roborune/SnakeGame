@@ -1,6 +1,8 @@
 ﻿// <copyright file="NetworkConnection.cs" company="UofU-CS3500">
 // Copyright (c) 2025 UofU-CS3500. All rights reserved.
 // </copyright>
+// <authors> Josh Verhaaren and Roanan Hammons </authors>
+// <date> 3/24/2026 </date>
 
 using System.Net.Sockets;
 using System.Text;
