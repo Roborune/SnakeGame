@@ -47,10 +47,6 @@ public sealed class NetworkConnection : IDisposable
             _writer = new StreamWriter(_tcpClient.GetStream(), Encoding.UTF8)
                 { AutoFlush = true }; // AutoFlush ensures data is sent immediately
         }
-        else
-        {
-            Console.WriteLine("Failed to connect!");
-        }
     }
 
     /// <summary>
@@ -78,6 +74,16 @@ public sealed class NetworkConnection : IDisposable
     public void Connect(string host, int port)
     {
         _tcpClient.Connect(host, port);
+        if (IsConnected)
+        {
+            _reader?.Close();
+            _writer?.Close();
+            
+            // Only establish the reader/writer if the provided TcpClient is already connected.
+            _reader = new StreamReader(_tcpClient.GetStream(), Encoding.UTF8);
+            _writer = new StreamWriter(_tcpClient.GetStream(), Encoding.UTF8)
+                { AutoFlush = true }; // AutoFlush ensures data is sent immediately
+        }
     }
 
 

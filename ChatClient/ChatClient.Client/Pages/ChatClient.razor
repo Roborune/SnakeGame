@@ -100,6 +100,8 @@
         try
         {
             _network.Connect(_serverNameOrAddress, _serverPort);
+            
+            Console.WriteLine(_network.IsConnected);
 
             // Communicating with the server needs to be asynchronous so that the UI thread 
             // can continue drawing.

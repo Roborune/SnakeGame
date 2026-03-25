@@ -15,11 +15,14 @@ public abstract class ChatServer
     /// <summary>
     ///   The main program.
     /// </summary>
-    private static void Main( string[] _ )
+    private static void Main(string[] _)
     {
-        Server.StartServer( HandleConnect, 11_000 );
+        _clients = new HashSet<NetworkConnection>();
+        Server.StartServer(HandleConnect, 11_000);
         Console.Read(); // don't stop the program.
     }
+
+    private static HashSet<NetworkConnection> _clients;
 
     /// <summary>
     ///   <pre>
@@ -28,23 +31,38 @@ public abstract class ChatServer
     ///   </pre>
     /// </summary>
     ///
-    private static void HandleConnect( NetworkConnection connection )
+    private static void HandleConnect(NetworkConnection connection)
     {
-        Console.WriteLine("Connection received");
         // handle all messages until disconnect.
         try
         {
-            while ( true )
-            {
-                var message = connection.ReadLine();
+            connection.Send("Enter username:");
+            string name = connection.ReadLine();
+            connection.Send("Connected!");
 
-                connection.Send( "thanks!" );
+            lock (_clients)
+            {
+                _clients.Add(connection);
+            }
+            
+            while (true)
+            {
+                string message = connection.ReadLine();
+                lock (_clients)
+                {
+                    foreach (NetworkConnection client in _clients)
+                    {
+                        client.Send($"[{name}] {message}");
+                    }
+                }
             }
         }
-        catch ( Exception )
+        catch (Exception)
         {
-            Console.WriteLine("testHandleConnect");
-            // do anything necessary to handle a disconnected client in here
+            lock (_clients)
+            {
+                _clients.Remove(connection);
+            }
         }
     }
 }
