@@ -19,15 +19,11 @@ public abstract class ChatServer
     /// </summary>
     private static void Main(string[] _)
     {
-        lock (_clients)
-        {
-            _clients = new HashSet<NetworkConnection>();
-        }
         Server.StartServer(HandleConnect, 11_000);
         Console.Read(); // don't stop the program.
     }
 
-    private static HashSet<NetworkConnection> _clients;
+    private static readonly HashSet<NetworkConnection> Clients = new HashSet<NetworkConnection>();
 
     /// <summary>
     ///   <pre>
@@ -41,32 +37,35 @@ public abstract class ChatServer
         // handle all messages until disconnect.
         try
         {
-            connection.Send("Enter username:");
+            // Name
+            connection.Send("Enter username.");
             string name = connection.ReadLine();
-            connection.Send("Connected!");
+            connection.Send("Connected with username: " + name);
 
-            lock (_clients)
+            // Add to client list
+            lock (Clients)
             {
-                _clients.Add(connection);
+                Clients.Add(connection);
             }
             
+            // Receive and send on messages until disconnect
             while (true)
             {
                 string message = connection.ReadLine();
-                lock (_clients)
+                lock (Clients)
                 {
-                    foreach (NetworkConnection client in _clients)
+                    foreach (NetworkConnection client in Clients)
                     {
-                        client.Send($"[{name}] {message}");
+                        client.Send($"[{name}]: {message}");
                     }
                 }
             }
         }
         catch (Exception) // End connection on exception
         {
-            lock (_clients)
+            lock (Clients)
             {
-                _clients.Remove(connection);
+                Clients.Remove(connection);
                 connection.Disconnect();
             }
         }
