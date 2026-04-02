@@ -10,11 +10,11 @@ public struct Point2D(int x, int y)
     /// <summary>
     /// Integer containing the X coordinate on a 2d plane.
     /// </summary>
-    int  X { get; set; } = x;
+    public int  X { get; set; } = x;
     /// <summary>
     ///  Integer containing the Y coordinate on a 2d plane.
     /// </summary>
-    int Y { get; set; } = y;
+    public int Y { get; set; } = y;
 
 
     /// <summary>

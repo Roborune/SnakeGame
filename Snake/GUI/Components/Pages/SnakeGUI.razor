@@ -4,6 +4,8 @@
 @using Blazor.Extensions.Canvas
 @using Blazor.Extensions.Canvas.Canvas2D
 @using System.Diagnostics
+@using System.Drawing
+@using GUI.Components.Models
 @inject IJSRuntime JsRuntime;
 
 <PageTitle> Snake </PageTitle>
@@ -30,10 +32,23 @@
 
             // TODO: Start the game loop
 
+            
             // in the meantime, draw something to initialize the canvas
             // you may want to remove this after you are drawing something
+
+            await _context.BeginBatchAsync();
             await _context.SetFillStyleAsync( "lightblue" );
             await _context.FillRectAsync( 0, 0, 1000, 1000 );
+
+            for (int i = 0; i < 120; i++)
+            {
+                Snake snake = new Snake(i, "snake", [new Point2D(i * 15, i * 15), new Point2D(i * 15 + 50, i * 15), new Point2D(i * 15 + 50, i * 15 + 50), new Point2D(i * 15, i * 15 + 50)], new Point2D(0,1), 100, false, true, false, false);
+                await snake.DrawSide(_context);
+                await snake.DrawTop(_context);
+            }
+            
+            
+            await _context.EndBatchAsync();
         }
     }
 

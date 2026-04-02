@@ -1,11 +1,16 @@
 ﻿
 using System.Text.Json.Serialization;
+using Blazor.Extensions.Canvas.Canvas2D;
+using GUI.Components.Pages;
 
 namespace GUI.Components.Models;
 
 public class Snake(int id, string name, List<Point2D> body, Point2D facingDirection,
-    int score, bool died, bool alive, bool disconnected, bool joined)
+    int score, bool died, bool alive, bool disconnected, bool joined) : IIsometricDrawable
 {
+
+    private const int Height = 5;
+    
     /// <summary>
     /// The ID of the powerup.
     /// </summary>
@@ -81,14 +86,67 @@ public class Snake(int id, string name, List<Point2D> body, Point2D facingDirect
             field = value;
         } 
     }  = joined;
+    
+    public async Task DrawTop(Canvas2DContext context)
+    {
+        await context.SetStrokeStyleAsync(IdToColor(Id));
+        await context.SetLineWidthAsync(10);
+        await context.SetLineCapAsync(LineCap.Round);
+        await context.SetLineJoinAsync(LineJoin.Round);
+        
+        // Draw body
+        await context.MoveToAsync(Body[0].X, Body[0].Y - Height);
+        await context.BeginPathAsync();
+        foreach (Point2D point in Body)
+        {
+            await context.LineToAsync(point.X, point.Y - Height);
+        }
+        await context.StrokeAsync();
+    }
 
+    public async Task DrawSide(Canvas2DContext context)
+    {
+        await context.SetStrokeStyleAsync(IdToColor(Id) * 0.75);
+        await context.SetLineWidthAsync(10);
+        await context.SetLineCapAsync(LineCap.Round);
+        await context.SetLineJoinAsync(LineJoin.Round);
+        
+        // Draw body
+        await context.BeginPathAsync();
+        await context.MoveToAsync(Body[0].X, Body[0].Y - Height);
+        foreach (Point2D point in Body)
+        {
+            await context.LineToAsync(point.X, point.Y);
+        }
+        await context.LineToAsync(Body[^1].X, Body[^1].Y - Height);
+        await context.StrokeAsync();
+    }
 
     /// <summary>
-    /// TODO
+    /// Converts a snake ID to the color of the player.
     /// </summary>
-    public void Die()
+    /// <param name="id">The ID of the player.</param>
+    /// <returns>The color of the player.</returns>
+    private static Color IdToColor(int id)
     {
-        // TODO
-        Died = true;
+        Color color = (id % 8) switch
+        {
+            0 => new Color(255, 0, 0), // Red
+            1 => new Color(255, 128, 0), // Orange
+            2 => new Color(255, 255, 0), // Yellow
+            3 => new Color(0, 255, 0), // Green
+            4 => new Color(0, 255, 255), // Aqua
+            5 => new Color(0, 0, 255), // Blue
+            6 => new Color(128, 0, 255), // Purple
+            7 => new Color(255, 0, 255), // Pink
+            _ => new Color()
+        };
+
+        double brightness = (3 - (id / 8) % 3) * 0.3333;
+        color *= brightness;
+        color.R += 255 - (int)(brightness * 255);
+        color.G += 255 - (int)(brightness * 255);
+        color.B += 255 - (int)(brightness * 255);
+        return color;
     }
 }
