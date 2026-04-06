@@ -29,6 +29,7 @@ public class Snake(int id, string name, List<Point2D> body, Point2D facingDirect
     /// <summary>
     /// The ID of the powerup.
     /// </summary>
+    [JsonRequired]
     [JsonPropertyName("snake")]
     public int Id { get; private set; } = id;
 

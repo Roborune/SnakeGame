@@ -27,6 +27,7 @@ public class Wall(Point2D p1, Point2D p2, int id) : IIsometricDrawable
     /// <summary>
     /// The ID of the wall.
     /// </summary>
+    [JsonRequired]
     [JsonPropertyName("wall")]
     public int Id { get; private set; } = id;
 
@@ -41,6 +42,11 @@ public class Wall(Point2D p1, Point2D p2, int id) : IIsometricDrawable
     /// </summary>
     [JsonPropertyName("p2")]
     public Point2D P2 { get; private set; } = p2;
+    
+    /// <summary>
+    /// Creates a traitless wall. Should only be used with JSON.
+    /// </summary>
+    public Wall() : this(new Point2D(0, 0), new Point2D(50, 50), -1) { }
 
     // Draws the top of the wall.
     public async Task DrawTop(Canvas2DContext context)

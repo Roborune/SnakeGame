@@ -42,7 +42,7 @@
 
             for (int i = 0; i < 120; i++)
             {
-                Snake snake = new Snake(i, "snake", [new Point2D(i * 15, i * 15), new Point2D(i * 15 + 50, i * 15), new Point2D(i * 15 + 50, i * 15 + 50), new Point2D(i * 15, i * 15 + 50)], new Point2D(0,1), 100, false, true, false, false);
+                Snake snake = new Snake(i, "snake" + i, [new Point2D(i * 15, i * 15), new Point2D(i * 15 + 50, i * 15), new Point2D(i * 15 + 50, i * 15 + 50), new Point2D(i * 15, i * 15 + 50)], new Point2D(0,1), 100, false, true, false, false);
                 await snake.DrawSide(_context);
                 await snake.DrawTop(_context);
             }
@@ -51,6 +51,12 @@
 
             await wall.DrawSide(_context);
             await wall.DrawTop(_context);
+
+            Powerup powerup = new Powerup(0, new Point2D(500, 100));
+
+            await powerup.DrawSide(_context);
+            await powerup.DrawTop(_context);
+            
             Console.WriteLine();
             await _context.EndBatchAsync();
         }
