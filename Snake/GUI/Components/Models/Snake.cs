@@ -5,10 +5,25 @@ using GUI.Components.Pages;
 
 namespace GUI.Components.Models;
 
+/// <summary>
+/// Represents a snake/player.
+/// </summary>
+/// <param name="id">The ID of the snake.</param>
+/// <param name="name">The name of the snake.</param>
+/// <param name="body">The points representing the body of the snake ending with the head.</param>
+/// <param name="facingDirection">The direction the snake is facing/moving.</param>
+/// <param name="score">The score of the snake.</param>
+/// <param name="died">Whether the snake died this frame.</param>
+/// <param name="alive">Whether the snake is currently alive.</param>
+/// <param name="disconnected">Whether the snake disconnected this frame.</param>
+/// <param name="joined">Whether the snake joined this frame.</param>
 public class Snake(int id, string name, List<Point2D> body, Point2D facingDirection,
     int score, bool died, bool alive, bool disconnected, bool joined) : IIsometricDrawable
 {
 
+    /// <summary>
+    /// The height of the snake.
+    /// </summary>
     private const int Height = 5;
     
     /// <summary>
@@ -87,8 +102,18 @@ public class Snake(int id, string name, List<Point2D> body, Point2D facingDirect
         } 
     }  = joined;
     
+    /// <summary>
+    /// Creates a traitless snake. Should only be used with JSON.
+    /// </summary>
+    public Snake() : this(-1, "", new List<Point2D>(), new Point2D(), 0, 
+        false, false, false, false)
+    {
+    }
+
+    // Draws the top of the snake.
     public async Task DrawTop(Canvas2DContext context)
     {
+        // Setup
         await context.SetStrokeStyleAsync(IdToColor(Id));
         await context.SetLineWidthAsync(10);
         await context.SetLineCapAsync(LineCap.Round);
@@ -104,8 +129,10 @@ public class Snake(int id, string name, List<Point2D> body, Point2D facingDirect
         await context.StrokeAsync();
     }
 
+    // Draws the side of the snake.
     public async Task DrawSide(Canvas2DContext context)
     {
+        // Setup
         await context.SetStrokeStyleAsync(IdToColor(Id) * 0.75);
         await context.SetLineWidthAsync(10);
         await context.SetLineCapAsync(LineCap.Round);
