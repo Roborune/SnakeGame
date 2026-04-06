@@ -11,7 +11,7 @@
 
 <PageTitle> Snake </PageTitle>
 @{
-    if (!_connection?.IsConnected ?? true)
+    if (_connection?.IsConnected ?? true) //TODO readd !
     {
         <div id="connection">
     
@@ -57,30 +57,21 @@
             
             // in the meantime, draw something to initialize the canvas
             // you may want to remove this after you are drawing something
-
-            await _context.BeginBatchAsync();
-            await _context.SetFillStyleAsync( "lightblue" );
-            await _context.FillRectAsync( 0, 0, 1000, 1000 );
+            
+            World world = new();
 
             for (int i = 0; i < 120; i++)
             {
                 Snake snake = new Snake(i, "snake" + i, [new Point2D(i * 15, i * 15), new Point2D(i * 15 + 50, i * 15), new Point2D(i * 15 + 50, i * 15 + 50), new Point2D(i * 15, i * 15 + 50)], new Point2D(0,1), 100, false, true, false, false);
-                await snake.DrawSide(_context);
-                await snake.DrawTop(_context);
+                world.Snakes[snake.Id] = snake;
             }
 
-            Wall wall = new Wall(new Point2D(600, 600), new Point2D(500, 500), 1);
-
-            await wall.DrawSide(_context);
-            await wall.DrawTop(_context);
-
-            Powerup powerup = new Powerup(0, new Point2D(500, 100));
-
-            await powerup.DrawSide(_context);
-            await powerup.DrawTop(_context);
+            world.Walls[1] = new Wall(new Point2D(600, 600), new Point2D(500, 500), 1);
+            world.Powerups[0] = new Powerup(0, new Point2D(500, 100));
             
-            Console.WriteLine();
-            await _context.EndBatchAsync();
+            
+            await world.DrawFrame(100, _context);
+
         }
     }
     
