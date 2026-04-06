@@ -29,45 +29,50 @@ public class Snake(int id, string name, List<Point2D> body, Point2D facingDirect
     /// <summary>
     /// The ID of the powerup.
     /// </summary>
-    [JsonRequired]
+    [JsonRequired, JsonInclude]
     [JsonPropertyName("snake")]
     public int Id { get; private set; } = id;
 
     /// <summary>
     /// Name of player.
     /// </summary>
+    [JsonInclude]
     [JsonPropertyName("name")] 
     public string Name { get; private set; } = name;
 
     /// <summary>
     /// List of positions the body travels.
     /// </summary>
+    [JsonInclude]
     [JsonPropertyName("body")] 
     public List<Point2D> Body { get; private set; } = body;
     
     /// <summary>
     /// Direction the snake is currently facing.
     /// </summary>
+    [JsonInclude]
     [JsonPropertyName("facingDirection")]
     public Point2D FacingDirection { get; private set; } = facingDirection;
 
     /// <summary>
     /// The players score.
     /// </summary>
+    [JsonInclude]
     [JsonPropertyName("score")] 
     public int Score { get; private set; } = score;
 
     /// <summary>
     /// If the player is currently alive.
     /// </summary>
+    [JsonInclude]
     [JsonPropertyName("alive")] 
     public bool Alive { get; private set; } = alive;
 
     /// <summary>
     /// Whether the snake died this frame.
     /// </summary>
-    [JsonPropertyName("died")]
     [JsonInclude]
+    [JsonPropertyName("died")]
     private bool Died
     {
         get;
@@ -82,6 +87,7 @@ public class Snake(int id, string name, List<Point2D> body, Point2D facingDirect
     /// <summary>
     ///  Whether the player disconnected this frame.
     /// </summary>
+    [JsonInclude]
     [JsonPropertyName("disconnected")]
     public bool Disconnected { get;
         private set
@@ -94,6 +100,7 @@ public class Snake(int id, string name, List<Point2D> body, Point2D facingDirect
     /// <summary>
     /// Whether the player joined this frame.
     /// </summary>
+    [JsonInclude]
     [JsonPropertyName("joined")] 
     public bool Joined { get;
         private set

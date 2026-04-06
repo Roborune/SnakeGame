@@ -27,7 +27,7 @@ public class Wall(Point2D p1, Point2D p2, int id) : IIsometricDrawable
     /// <summary>
     /// The ID of the wall.
     /// </summary>
-    [JsonRequired]
+    [JsonRequired, JsonInclude]
     [JsonPropertyName("wall")]
     public int Id { get; private set; } = id;
 
@@ -35,12 +35,14 @@ public class Wall(Point2D p1, Point2D p2, int id) : IIsometricDrawable
     /// The first corner of the wall.
     /// </summary>
     [JsonPropertyName("p1")]
+    [JsonInclude]
     public Point2D P1 { get; private set; } = p1;
 
     /// <summary>
     /// The second corner of the wall.
     /// </summary>
     [JsonPropertyName("p2")]
+    [JsonInclude]
     public Point2D P2 { get; private set; } = p2;
     
     /// <summary>

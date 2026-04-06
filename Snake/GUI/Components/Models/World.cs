@@ -4,17 +4,27 @@ using Networking;
 
 namespace GUI.Components.Models;
 
-public class World
+public class World (Point2D worldSize)
 {
     public Dictionary<int,Wall> Walls { get; } = new();
     public Dictionary<int,Snake> Snakes { get; } = new();
     public Dictionary<int, Powerup> Powerups { get; } = new();
     
-    private readonly Point2D _worldSize = new(1000, 1000); // TODO change world size later.
-    
     public async Task DrawFrame(int id, Canvas2DContext context)
     {
+        lock (Snakes)
+        {
+            if (!Snakes.ContainsKey(id)) // Don't draw if no snake.
+            {
+                return;
+            }
+        }
+        
         await context.BeginBatchAsync();
+        
+        await context.SetFillStyleAsync("lightblue");
+        await context.FillRectAsync(0, 0, 1000, 1000);
+        
         await context.BeginPathAsync();
         await context.RectAsync(0, 0, 1000, 1000);
         await context.ClipAsync();
@@ -29,24 +39,24 @@ public class World
         }
         await context.TranslateAsync(-playerSnake.Body[^1].X, -playerSnake.Body[^1].Y);
         
-        List<IIsometricDrawable> drawbles = new();
+        List<IIsometricDrawable> drawables = new();
         List<Snake> snakes = new();
 
         await context.SetFillStyleAsync("lightblue");
-        await context.FillRectAsync(0, 0, _worldSize.X, _worldSize.Y);
+        await context.FillRectAsync(0, 0, worldSize.X, worldSize.Y);
         
         lock (Powerups)
         {
             foreach (Powerup powerup in Powerups.Values)
             {
-                drawbles.Add(powerup);
+                drawables.Add(powerup);
             }
         }
         lock (Snakes)
         {
             foreach (Snake snake in Snakes.Values)
             {
-                drawbles.Add(snake);
+                drawables.Add(snake);
                 snakes.Add(snake);
             }
         }
@@ -54,15 +64,15 @@ public class World
         {
             foreach (Wall wall in Walls.Values)
             {
-                drawbles.Add(wall);
+                drawables.Add(wall);
             }
         }
 
-        foreach (IIsometricDrawable drawable in drawbles)
+        foreach (IIsometricDrawable drawable in drawables)
         {
             await drawable.DrawSide(context);
         }
-        foreach (IIsometricDrawable drawable in drawbles)
+        foreach (IIsometricDrawable drawable in drawables)
         {
             await drawable.DrawTop(context);
         }

@@ -1,34 +1,33 @@
 @page "/"
 @rendermode InteractiveServer
+@using System.Runtime.InteropServices
 @using Blazor.Extensions
 @using Blazor.Extensions.Canvas
 @using Blazor.Extensions.Canvas.Canvas2D
-@using System.Diagnostics
-@using System.Drawing
+@using System.Text.Json
 @using GUI.Components.Models
 @using Networking
 @inject IJSRuntime JsRuntime;
 
 <PageTitle> Snake </PageTitle>
 @{
-    if (_connection?.IsConnected ?? true) //TODO readd !
+    if (!_connection?.IsConnected ?? true)
     {
         <div id="connection">
     
             <label>Username: </label><input id="name" @bind="_name"/>
             <label>Server Address: </label><input id="ip" @bind="_ip"/>
             <label>Port: </label><input id="port" @bind="_port"/>
-            <button id="connect" class="btn-primary" @onclick="TryConnect">Connect</button>
+            <button class="btn btn-primary" @onclick="TryConnect">Connect</button>
         </div>
-    }
-    else
-    {
-        <button id="disconnect" class="btn-primary" style="position: absolute" @onclick="Disconnect">Disconnect</button>
     }
 }
 
 <div id="snakeCanvas" style="position: fixed; width: 100%; height: 100%">
     <BECanvas Width="1000" Height="1000" @ref="_canvasReference"></BECanvas>
+    @if(_connection?.IsConnected ?? false){
+        <button id="disconnect" class="btn-primary" style="position: absolute; left: 0" @onclick="Disconnect">Disconnect</button>
+    }
 </div>
 
 @code
@@ -43,35 +42,18 @@
     
     private NetworkConnection? _connection;
     private Player? _player;
+    private World? _world;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if ( firstRender )
+        if (firstRender)
         {
             _jsModule = await JsRuntime.InvokeAsync<IJSObjectReference>( "import", "./Components/Pages/SnakeGUI.razor.js" );
             _context = await _canvasReference.CreateCanvas2DAsync();
-            await JsRuntime.InvokeAsync<object>( "initRenderJS", DotNetObjectReference.Create( this ) );           
+            await JsRuntime.InvokeAsync<object>( "initRenderJS", DotNetObjectReference.Create(this));
 
-            // TODO: Start the game loop
-
-            
-            // in the meantime, draw something to initialize the canvas
-            // you may want to remove this after you are drawing something
-            
-            World world = new();
-
-            for (int i = 0; i < 120; i++)
-            {
-                Snake snake = new Snake(i, "snake" + i, [new Point2D(i * 15, i * 15), new Point2D(i * 15 + 50, i * 15), new Point2D(i * 15 + 50, i * 15 + 50), new Point2D(i * 15, i * 15 + 50)], new Point2D(0,1), 100, false, true, false, false);
-                world.Snakes[snake.Id] = snake;
-            }
-
-            world.Walls[1] = new Wall(new Point2D(600, 600), new Point2D(500, 500), 1);
-            world.Powerups[0] = new Powerup(0, new Point2D(500, 100));
-            
-            
-            await world.DrawFrame(100, _context);
-
+            new Thread(NetworkLoop).Start();
+            GameLoop();
         }
     }
     
@@ -89,17 +71,104 @@
 
     private void TryConnect()
     {
+        Console.WriteLine(_port);
         _connection?.Connect(_ip, _port);
+        Console.WriteLine(_ip);
         if (_connection?.IsConnected ?? false)
         {
             _player = new Player(_name, _connection);
+
+            if (int.TryParse(_connection.ReadLine(), out int worldSize))
+            {
+                _world = new World(new Point2D(worldSize, worldSize));
+            }
+            else
+            {
+                Disconnect();
+            }
         }
     }
 
+    /// <summary>
+    /// Disconnects from the server.
+    /// </summary>
     private void Disconnect()
     {
         _connection?.Disconnect();
     }
-    
-    
+
+    /// <summary>
+    /// Starts the network loop.
+    /// </summary>
+    private void NetworkLoop()
+    {
+        while (true)
+        {
+            if (_connection?.IsConnected ?? false) // If connected
+            {
+                if (_world is null)
+                {
+                    continue;
+                }
+                
+                // Get next text from server
+                string message = _connection.ReadLine();
+                Console.WriteLine(message);
+                
+                try // If it is a snake
+                {
+                    Snake? snake = JsonSerializer.Deserialize<Snake>(message);
+                    SetObjectSafe(_world.Snakes, snake?.Id ?? 0, snake);
+                }
+                catch
+                {
+                    try // If it is a powerup
+                    {
+                        Powerup? powerup = JsonSerializer.Deserialize<Powerup>(message);
+                        SetObjectSafe(_world.Powerups, powerup?.Id ?? 0, powerup);
+                    }
+                    catch // If it is a wall
+                    {
+                        Wall? wall = JsonSerializer.Deserialize<Wall>(message);
+                        SetObjectSafe(_world.Walls, wall?.Id ?? 0, wall);
+                    }
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Starts the game loop.
+    /// </summary>
+    private async void GameLoop()
+    {
+        while (true)
+        {
+            if (_player is not null && _world is not null)
+            {
+                await _world.DrawFrame(_player.Id, _context!);
+            }
+            await InvokeAsync(StateHasChanged);
+            await Task.Delay(20);
+        }
+    }
+
+    /// <summary>
+    /// A thread safe (locked on the dictionary) way of setting a dictionary item for the world.
+    /// </summary>
+    /// <param name="dictionary">Dictionary to access.</param>
+    /// <param name="id">Id of object.</param>
+    /// <param name="value">Value to set.</param>
+    /// <typeparam name="T">Type of object.</typeparam>
+    private void SetObjectSafe<T>(Dictionary<int, T> dictionary, int id, T? value)
+    {
+        if (value is null)
+        {
+            return;
+        }
+        lock (dictionary)
+        {
+            dictionary[id] = value;
+        }
+    }
 }

@@ -30,21 +30,22 @@ public class Powerup (int id, Point2D location, bool died = false) : IIsometricD
     /// <summary>
     /// The ID of the powerup.
     /// </summary>
-    [JsonRequired]
+    [JsonRequired, JsonInclude]
     [JsonPropertyName("power")]
     public int Id { get; private set; } = id;
 
     /// <summary>
     /// The location of the powerup.
     /// </summary>
+    [JsonInclude]
     [JsonPropertyName("loc")]
     public Point2D Location { get; private set; } = location;
 
     /// <summary>
     /// Whether the powerup was removed this frame.
     /// </summary>
-    [JsonPropertyName("died")]
     [JsonInclude]
+    [JsonPropertyName("died")]
     private bool Died
     {
         get;
