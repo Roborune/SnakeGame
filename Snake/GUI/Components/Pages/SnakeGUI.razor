@@ -46,8 +46,12 @@
                 await snake.DrawSide(_context);
                 await snake.DrawTop(_context);
             }
-            
-            
+
+            Wall wall = new Wall(new Point2D(600, 600), new Point2D(500, 500), 1);
+
+            await wall.DrawSide(_context);
+            await wall.DrawTop(_context);
+            Console.WriteLine();
             await _context.EndBatchAsync();
         }
     }

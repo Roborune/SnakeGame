@@ -54,11 +54,12 @@ public struct Color (int r, int g, int b)
     /// Converts the color to a usable style string.
     /// </summary>
     /// <returns>Style string.</returns>
-    public override string ToString() => $"rgb({R},{G},{B})";
+    public override string ToString() => $"#{R:X2}{G:X2}{B:X2}";
     
     /// <summary>
     /// Converts the color to a usable style string.
     /// </summary>
     /// <returns>Style string.</returns>
     public static implicit operator string (Color color) => color.ToString();
+    
 }
