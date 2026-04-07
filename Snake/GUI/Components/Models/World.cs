@@ -58,7 +58,6 @@ public class World (Point2D worldSize)
                     toRemove.Add(powerup.Id);
                     Animations.Add(new Particles(powerup.Location, _time, new Color(255, 0, 0), 5, 10,
                         1, 5, 30));
-                    AddServerMessage("Yum!", new Color(255, 200, 200));
                 }
             }
             foreach (int powerupId in toRemove)
@@ -81,16 +80,16 @@ public class World (Point2D worldSize)
                 if (snake.Died)
                 {
                     Animations.Add(new Particles(snake.Body[^1], _time, snake.GetSnakeColor(), 10, 3,
-                        0, 10, 80));
+                        0, 10 + snake.Score / 3, 80));
                 }
                 
                 // Disconnect
                 if (snake.Disconnected)
                 {
                     Animations.Add(new Particles(snake.Body[^1], _time, snake.GetSnakeColor(), 10, 3,
-                        0, 10, 80));
+                        0, 10 + snake.Score / 3, 80));
                     disconnected.Add(snake);
-                    AddServerMessage($"{snake.Name} disconnected.", new Color(255, 200, 200));
+                    AddServerMessage($"{snake.Name} disconnected.", new Color(255, 0, 0));
                 }
                 
                 // Send message on join
@@ -179,7 +178,7 @@ public class World (Point2D worldSize)
                 i--;
                 continue;
             }
-            ServerMessages[i].MoveUp(removedMessages * 15);
+            ServerMessages[i].MoveUp(removedMessages * 22);
             await ServerMessages[i].Draw(currentTime, context);
         }
     }
@@ -191,7 +190,7 @@ public class World (Point2D worldSize)
     /// <returns>Point where text should be rendered.</returns>
     private Point2D GetServerTextPosition(int index)
     {
-        return new Point2D(10, index * 15 + 100);
+        return new Point2D(10, index * 22 + 50);
     }
 
     /// <summary>
@@ -202,7 +201,7 @@ public class World (Point2D worldSize)
     private void AddServerMessage(string message, Color color)
     {
         ServerMessage serverMessage = new ServerMessage(message, GetServerTextPosition(ServerMessages.Count), 
-            color, _time, 500);
+            color, _time, 200);
         ServerMessages.Add(serverMessage);
     }
 }

@@ -20,8 +20,7 @@ public class ServerMessage : Animation
     
     public override async Task Draw(int currentTime, Canvas2DContext context)
     {
-        //{255 - (currentTime - StartTime) * 255 / _fadeTime:X2}
-        await context.SetFillStyleAsync(_color.ToString());
+        await context.SetFillStyleAsync($"{_color}{255 - (currentTime - StartTime) * 255 / _fadeTime:X2}");
         await context.FillTextAsync(_text, Position.X, Position.Y);
     }
 
@@ -29,6 +28,6 @@ public class ServerMessage : Animation
 
     public void MoveUp(int pixels)
     {
-        Position -= new Point2D(Position.X, Position.Y - pixels);
+        Position = new Point2D(Position.X, Position.Y - pixels);
     }
 }
