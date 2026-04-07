@@ -142,8 +142,16 @@
                 }
                 catch // If it is a wall
                 {
-                    Wall? wall = JsonSerializer.Deserialize<Wall>(message);
-                    SetObjectSafe(_world.Walls, wall?.Id ?? 0, wall);
+                    try
+                    {
+                        Wall? wall = JsonSerializer.Deserialize<Wall>(message);
+                        SetObjectSafe(_world.Walls, wall?.Id ?? 0, wall);
+                    }
+                    catch
+                    {
+                        Disconnect();
+                    }
+                    
                 }
             }
         }

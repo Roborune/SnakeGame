@@ -76,11 +76,18 @@ public class World (Point2D worldSize)
                 drawables.Add(snake);
                 snakes.Add(snake);
 
-                if (snake.Died)
+                if (snake.Died || snake.Disconnected)
                 {
                     Animations.Add(new Particles(snake.Body[^1], _time, snake.GetSnakeColor(), 10, 3,
                         0, 10, 80));
+                    
+                    if (snake.Disconnected)
+                    {
+                        Snakes.Remove(snake.Id);
+                    }
                 }
+
+                
             }
         }
         
