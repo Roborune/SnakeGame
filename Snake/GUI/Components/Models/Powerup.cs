@@ -46,10 +46,10 @@ public class Powerup (int id, Point2D location, bool died = false) : IIsometricD
     /// </summary>
     [JsonInclude]
     [JsonPropertyName("died")]
-    private bool Died
+    public bool Died
     {
         get;
-        set
+        private set
         {
             //TODO: animation or something?
             field = value;

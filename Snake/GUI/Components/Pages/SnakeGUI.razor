@@ -1,5 +1,6 @@
 @page "/"
 @rendermode InteractiveServer
+@using System.Diagnostics
 @using System.Runtime.InteropServices
 @using Blazor.Extensions
 @using Blazor.Extensions.Canvas
@@ -23,6 +24,8 @@
     }
 }
 
+<img @ref="_backgroundImage" src="images/images/Grass.png" hidden />
+
 <div id="snakeCanvas" style="position: fixed; width: 100%; height: 100%">
     <BECanvas Width="1000" Height="1000" @ref="_canvasReference"></BECanvas>
     @if(_connection?.IsConnected ?? false){
@@ -35,10 +38,11 @@
     private BECanvasComponent? _canvasReference;
     private Canvas2DContext? _context;
     private IJSObjectReference? _jsModule;
+    private ElementReference _backgroundImage;
 
     private string _ip = "localhost";
     private int _port = 11_000;
-    private string _name = "Username";
+    private string _name = "KoolKid89";
     
     private NetworkConnection? _connection;
     private Player? _player;
@@ -51,8 +55,7 @@
             _jsModule = await JsRuntime.InvokeAsync<IJSObjectReference>( "import", "./Components/Pages/SnakeGUI.razor.js" );
             _context = await _canvasReference.CreateCanvas2DAsync();
             await JsRuntime.InvokeAsync<object>( "initRenderJS", DotNetObjectReference.Create(this));
-
-            new Thread(NetworkLoop).Start();
+            
             GameLoop();
         }
     }
@@ -63,30 +66,36 @@
         _player?.SendPlayerInput(key);
     }
 
-    protected override void OnInitialized()
-    {
-        _connection = new NetworkConnection();
-        base.OnInitialized();
-    }
-
     private void TryConnect()
     {
-        Console.WriteLine(_port);
-        _connection?.Connect(_ip, _port);
-        Console.WriteLine(_ip);
+        // Disconnect any connected
+        _connection?.Disconnect();
+        // Connect
+        _connection = new NetworkConnection();
+        try
+        {
+            _connection.Connect(_ip, _port);
+        }
+        catch
+        {
+            _connection.Disconnect();
+        }
         if (_connection?.IsConnected ?? false)
         {
+            // Connect player input etc.
             _player = new Player(_name, _connection);
 
+            // Get world size
             if (int.TryParse(_connection.ReadLine(), out int worldSize))
             {
                 _world = new World(new Point2D(worldSize, worldSize));
             }
-            else
+            else // Invalid info -- disconnect. 
             {
                 Disconnect();
             }
         }
+        new Thread(() => NetworkLoop(_connection!)).Start();
     }
 
     /// <summary>
@@ -98,40 +107,43 @@
     }
 
     /// <summary>
-    /// Starts the network loop.
+    /// Starts the network loop. It will end when disconnected.
     /// </summary>
-    private void NetworkLoop()
+    private void NetworkLoop(NetworkConnection connection)
     {
-        while (true)
+        while (connection?.IsConnected ?? false)
         {
-            if (_connection?.IsConnected ?? false) // If connected
+            if (_world is null)
             {
-                if (_world is null)
-                {
-                    continue;
-                }
+                continue;
+            }
                 
-                // Get next text from server
-                string message = _connection.ReadLine();
-                Console.WriteLine(message);
-                
+            // Get next text from server
+            string message;
+            try
+            {
+                message = connection.ReadLine();
+            }
+            catch
+            {
+                continue;
+            }
+            try // If it is a powerup
+            {
+                Powerup? powerup = JsonSerializer.Deserialize<Powerup>(message);
+                SetObjectSafe(_world.Powerups, powerup?.Id ?? 0, powerup);
+            }
+            catch
+            {
                 try // If it is a snake
                 {
                     Snake? snake = JsonSerializer.Deserialize<Snake>(message);
                     SetObjectSafe(_world.Snakes, snake?.Id ?? 0, snake);
                 }
-                catch
+                catch // If it is a wall
                 {
-                    try // If it is a powerup
-                    {
-                        Powerup? powerup = JsonSerializer.Deserialize<Powerup>(message);
-                        SetObjectSafe(_world.Powerups, powerup?.Id ?? 0, powerup);
-                    }
-                    catch // If it is a wall
-                    {
-                        Wall? wall = JsonSerializer.Deserialize<Wall>(message);
-                        SetObjectSafe(_world.Walls, wall?.Id ?? 0, wall);
-                    }
+                    Wall? wall = JsonSerializer.Deserialize<Wall>(message);
+                    SetObjectSafe(_world.Walls, wall?.Id ?? 0, wall);
                 }
             }
         }
@@ -144,10 +156,21 @@
     {
         while (true)
         {
-            if (_player is not null && _world is not null)
+            await _context!.BeginBatchAsync();
+            if (_player is not null && _world is not null )
             {
-                await _world.DrawFrame(_player.Id, _context!);
+                await _world.DrawFrame(_player.Id, _context!, _backgroundImage);
             }
+            if (!_connection?.IsConnected ?? false)
+            {              
+                await _context!.SetFillStyleAsync(new Color(128,128,128) + "AA");
+                await _context!.FillRectAsync(100, 100, 800, 300);
+                await _context!.SetFillStyleAsync("White");
+                await _context!.SetTextAlignAsync(TextAlign.Center);
+                await _context!.SetFontAsync("75px arial");
+                await _context!.FillTextAsync("Server Disconnected",500,275);
+            }
+            await _context!.EndBatchAsync();
             await InvokeAsync(StateHasChanged);
             await Task.Delay(20);
         }

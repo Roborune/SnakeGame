@@ -1,5 +1,6 @@
 using Blazor.Extensions.Canvas.Canvas2D;
 using GUI.Components.Pages;
+using Microsoft.AspNetCore.Components;
 using Networking;
 
 namespace GUI.Components.Models;
@@ -9,8 +10,12 @@ public class World (Point2D worldSize)
     public Dictionary<int,Wall> Walls { get; } = new();
     public Dictionary<int,Snake> Snakes { get; } = new();
     public Dictionary<int, Powerup> Powerups { get; } = new();
+    private HashSet<Animation> Animations { get; } = new();
     
-    public async Task DrawFrame(int id, Canvas2DContext context)
+    private int _time;
+    private double _pTime;
+    
+    public async Task DrawFrame(int id, Canvas2DContext context, ElementReference backgroundImage)
     {
         lock (Snakes)
         {
@@ -20,17 +25,17 @@ public class World (Point2D worldSize)
             }
         }
         
-        await context.BeginBatchAsync();
-        
+        // Outside border color
         await context.SetFillStyleAsync("lightblue");
         await context.FillRectAsync(0, 0, 1000, 1000);
         
+        // Clip bounds
         await context.BeginPathAsync();
         await context.RectAsync(0, 0, 1000, 1000);
         await context.ClipAsync();
         
+        // Move camera position
         await context.SaveAsync();
-
         await context.TranslateAsync(500, 500);
         Snake playerSnake;
         lock (Snakes)
@@ -39,27 +44,54 @@ public class World (Point2D worldSize)
         }
         await context.TranslateAsync(-playerSnake.Body[^1].X, -playerSnake.Body[^1].Y);
         
+        // Draw ground
+        await context.SetFillStyleAsync(await context.CreatePatternAsync(backgroundImage, RepeatPattern.Repeat));
+        await context.FillRectAsync(-worldSize.X * 0.5, -worldSize.Y * 0.5, worldSize.X, worldSize.Y);
+        
         List<IIsometricDrawable> drawables = new();
         List<Snake> snakes = new();
-
-        await context.SetFillStyleAsync("lightblue");
-        await context.FillRectAsync(0, 0, worldSize.X, worldSize.Y);
         
+        // Powerups
         lock (Powerups)
         {
+            List<int> toRemove = new();
             foreach (Powerup powerup in Powerups.Values)
             {
-                drawables.Add(powerup);
+                if (!powerup.Died)
+                {
+                    drawables.Add(powerup);
+                    
+                }
+                else // Remove died powerups
+                {
+                    toRemove.Add(powerup.Id);
+                    Animations.Add(new Particles(powerup.Location, _time, new Color(255, 0, 0), 5, 10,
+                        1, 5, 30));
+                }
+            }
+            foreach (int powerupId in toRemove)
+            {
+                Powerups.Remove(powerupId);
             }
         }
+        
+        // Snakes
         lock (Snakes)
         {
             foreach (Snake snake in Snakes.Values)
             {
                 drawables.Add(snake);
                 snakes.Add(snake);
+
+                if (snake.Died)
+                {
+                    Animations.Add(new Particles(snake.Body[^1], _time, snake.GetSnakeColor(), 10, 3,
+                        0, 10, 80));
+                }
             }
         }
+        
+        // Walls
         lock (Walls)
         {
             foreach (Wall wall in Walls.Values)
@@ -68,6 +100,7 @@ public class World (Point2D worldSize)
             }
         }
 
+        // Draw isometrics
         foreach (IIsometricDrawable drawable in drawables)
         {
             await drawable.DrawSide(context);
@@ -77,14 +110,37 @@ public class World (Point2D worldSize)
             await drawable.DrawTop(context);
         }
 
-        await context.SetFillStyleAsync("black");
-        foreach (Snake snake in snakes)
+        // Draw animations
+        int currentTime;
+        lock (Animations)
         {
-            await context.FillTextAsync($"{snake.Name} ({snake.Score})", snake.Body[^1].X, snake.Body[^1].Y);
+            _time++;
+            currentTime = _time;
+        }
+        List<Animation> removeAnimations = new List<Animation>();
+        foreach (Animation animation in Animations)
+        {
+            await animation.Draw(currentTime, context);
+            if (animation.GetIsFinished(currentTime))
+            {
+                removeAnimations.Add(animation);
+            }
         }
 
+        foreach (Animation animation in removeAnimations)
+        {
+            Animations.Remove(animation);
+        }
 
+        // Draw snake names/scores
+        await context.SetFillStyleAsync("black");
+        await context.SetTextAlignAsync(TextAlign.Center);
+        await context.SetFontAsync("10px arial");
+        foreach (Snake snake in snakes)
+        {
+            await context.FillTextAsync($"{snake.Name} ({snake.Score})", snake.Body[^1].X, snake.Body[^1].Y - 20);
+        }
+        
         await context.RestoreAsync();
-        await context.EndBatchAsync();
     }
 }

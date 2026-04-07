@@ -38,4 +38,15 @@ public struct Point2D(int x, int y)
     {
         return new Point2D(a.X - b.X, a.Y - b.Y);
     }
+
+    /// <summary>
+    /// Multiplies a point by a double.
+    /// </summary>
+    /// <param name="a">Point.</param>
+    /// <param name="b">Double.</param>
+    /// <returns>The scaled point.</returns>
+    public static Point2D operator *(Point2D a, double b)
+    {
+        return new Point2D((int)(a.X * b), (int)(a.Y * b));
+    }
 }

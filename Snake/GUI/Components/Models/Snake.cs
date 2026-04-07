@@ -51,7 +51,7 @@ public class Snake(int id, string name, List<Point2D> body, Point2D facingDirect
     /// Direction the snake is currently facing.
     /// </summary>
     [JsonInclude]
-    [JsonPropertyName("facingDirection")]
+    [JsonPropertyName("dir")]
     public Point2D FacingDirection { get; private set; } = facingDirection;
 
     /// <summary>
@@ -73,17 +73,9 @@ public class Snake(int id, string name, List<Point2D> body, Point2D facingDirect
     /// </summary>
     [JsonInclude]
     [JsonPropertyName("died")]
-    private bool Died
-    {
-        get;
-        set
-        {
-            //TODO: animation or something?
-            field = value;
-        }
-    } = died;
+    public bool Died { get; set; } = died;
 
-    
+
     /// <summary>
     ///  Whether the player disconnected this frame.
     /// </summary>
@@ -121,8 +113,10 @@ public class Snake(int id, string name, List<Point2D> body, Point2D facingDirect
     // Draws the top of the snake.
     public async Task DrawTop(Canvas2DContext context)
     {
+        if (!Alive) return;
+        
         // Setup
-        await context.SetStrokeStyleAsync(IdToColor(Id));
+        await context.SetStrokeStyleAsync(GetSnakeColor());
         await context.SetLineWidthAsync(10);
         await context.SetLineCapAsync(LineCap.Round);
         await context.SetLineJoinAsync(LineJoin.Round);
@@ -135,13 +129,37 @@ public class Snake(int id, string name, List<Point2D> body, Point2D facingDirect
             await context.LineToAsync(point.X, point.Y - Height);
         }
         await context.StrokeAsync();
+        
+        // White of eyes
+        int eyespan = 5;
+        await context.SetFillStyleAsync("white");
+        await context.BeginPathAsync();
+        await context.ArcAsync(Body[^1].X + FacingDirection.Y*eyespan, Body[^1].Y  + FacingDirection.X*eyespan  - Height, 4, 0, 360);
+        await context.FillAsync();
+        
+        await context.BeginPathAsync();
+        await context.ArcAsync(Body[^1].X + FacingDirection.Y*-eyespan, Body[^1].Y  + FacingDirection.X*-eyespan  - Height, 4, 0, 360);
+        await context.FillAsync();
+        
+        // Pupils
+        await context.SetFillStyleAsync("black");
+        await context.BeginPathAsync();
+        await context.ArcAsync(Body[^1].X + FacingDirection.Y*eyespan, Body[^1].Y  + FacingDirection.X*eyespan  - Height, 2, 0, 360);
+        await context.FillAsync();
+        
+        await context.BeginPathAsync();
+        await context.ArcAsync(Body[^1].X + FacingDirection.Y*-eyespan, Body[^1].Y  + FacingDirection.X*-eyespan  - Height, 2, 0, 360);
+        await context.FillAsync();
+
     }
 
     // Draws the side of the snake.
     public async Task DrawSide(Canvas2DContext context)
     {
+        if (!Alive) return;
+        
         // Setup
-        await context.SetStrokeStyleAsync(IdToColor(Id) * 0.75);
+        await context.SetStrokeStyleAsync(GetSnakeColor() * 0.75);
         await context.SetLineWidthAsync(10);
         await context.SetLineCapAsync(LineCap.Round);
         await context.SetLineJoinAsync(LineJoin.Round);
@@ -162,9 +180,9 @@ public class Snake(int id, string name, List<Point2D> body, Point2D facingDirect
     /// </summary>
     /// <param name="id">The ID of the player.</param>
     /// <returns>The color of the player.</returns>
-    private static Color IdToColor(int id)
+    public Color GetSnakeColor()
     {
-        Color color = (id % 8) switch
+        Color color = (Id % 8) switch
         {
             0 => new Color(255, 0, 0), // Red
             1 => new Color(255, 128, 0), // Orange
@@ -177,7 +195,7 @@ public class Snake(int id, string name, List<Point2D> body, Point2D facingDirect
             _ => new Color()
         };
 
-        double brightness = (3 - (id / 8) % 3) * 0.3333;
+        double brightness = (3 - (Id / 8) % 3) * 0.3333;
         color *= brightness;
         color.R += 255 - (int)(brightness * 255);
         color.G += 255 - (int)(brightness * 255);

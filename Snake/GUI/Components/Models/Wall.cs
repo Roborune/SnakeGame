@@ -36,14 +36,46 @@ public class Wall(Point2D p1, Point2D p2, int id) : IIsometricDrawable
     /// </summary>
     [JsonPropertyName("p1")]
     [JsonInclude]
-    public Point2D P1 { get; private set; } = p1;
+    public Point2D P1 { get;
+        private set
+        {
+            if (P1.X + P1.Y > P2.X + P2.Y)
+            {
+                _min = P2;
+                _max = value;
+            }
+            else
+            {
+                _min = value;
+                _max = P2;
+            }
+            field = value;
+        } 
+    } = p1;
 
     /// <summary>
     /// The second corner of the wall.
     /// </summary>
     [JsonPropertyName("p2")]
     [JsonInclude]
-    public Point2D P2 { get; private set; } = p2;
+    public Point2D P2 { get;
+        private set
+        {
+            if (P1.X + P1.Y > P2.X + P2.Y)
+            {
+                _min = value;
+                _max = P1;
+            }
+            else
+            {
+                _min = P1;
+                _max = value;
+            }
+        } 
+    } = p2;
+    
+    private Point2D _min;
+    private Point2D _max;
     
     /// <summary>
     /// Creates a traitless wall. Should only be used with JSON.
@@ -54,13 +86,13 @@ public class Wall(Point2D p1, Point2D p2, int id) : IIsometricDrawable
     public async Task DrawTop(Canvas2DContext context)
     {
         await context.SetFillStyleAsync(Color.ToString());
-        await context.FillRectAsync(P1.X, P1.Y - Height, P2.X - P1.X, P2.Y - P1.Y);
+        await context.FillRectAsync(_min.X - 25, _min.Y - Height - 25, _max.X - _min.X + 50, _max.Y - _min.Y + 50);
     }
     
     // Draws the side of the wall.
     public async Task DrawSide(Canvas2DContext context)
     {
         await context.SetFillStyleAsync((Color*0.75).ToString());
-        await context.FillRectAsync(P1.X, P1.Y, P2.X - P1.X, P2.Y - P1.Y);
+        await context.FillRectAsync(_min.X - 25, _min.Y - 25, _max.X - _min.X + 50, _max.Y - _min.Y + 50);
     }
 }
