@@ -80,7 +80,7 @@ public class Snake(int id, string name, List<Point2D> body, Point2D facingDirect
     ///  Whether the player disconnected this frame.
     /// </summary>
     [JsonInclude]
-    [JsonPropertyName("disconnected")]
+    [JsonPropertyName("dc")]
     public bool Disconnected { get;
         private set
         {
@@ -93,7 +93,7 @@ public class Snake(int id, string name, List<Point2D> body, Point2D facingDirect
     /// Whether the player joined this frame.
     /// </summary>
     [JsonInclude]
-    [JsonPropertyName("joined")] 
+    [JsonPropertyName("join")] 
     public bool Joined { get;
         private set
         {
