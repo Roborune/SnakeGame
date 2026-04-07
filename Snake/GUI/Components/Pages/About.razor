@@ -2,20 +2,33 @@
 
 <PageTitle>About</PageTitle>
 
-<h1>Compile and Conquer PS7</h1>  
+<h1>Compile and Conquer PS9</h1>  
 <p>By: Josh Verhaaren and Roanan Hammons</p>
 <br/>
 
 <h5>Design Decisions</h5>
 <ul>
-    <li>Isometric</li>
-    <li>World Draw</li>
-    <li>Particles</li>
-    <li>Snake eyes</li>
-    <li></li>
-    <li></li>
-    <li></li>
-    <li></li>
-    <ul>Extra note</ul>
+    <li>When deciding on how our game should look we decided on a cute colorful isometric feel.</li>
+    <ul>- To achieve the isometric look we gave most objects two layers simulating depth.</ul>
+    <ul>- The snakes were given rounded ends and big googly eyes, for the ascetic and to show which face the snake is facing.</ul>
+    <ul>- The textures and color scheme were kept simple and bright.</ul>
+    <ul><br /></ul>
+    
+    <li>To handle rendering we created separate classes for each object, and then dealt with it in the "World" class</li>
+    <ul>- The world class consolidated all the objects that needed rendering, managing what layers <br /> 
+        were drawn on top or bottom while managing some style optimizations.</ul>
+    <ul>- All objects handled by the server were given their own class with their own respective draw methods.</ul>
+    <ul>- Added an abstract "Animation" class for objects that had dynamic movement.</ul>
+    <ul>- Added a "Particles" class which let us create multiple particle effects with varying gravity and force.</ul>
+    <ul>- Added a "ServerMessage" class which allows for temporary text to be displayed, such as join or leaving messages.</ul>
+    <ul>- Added a "Color" class in which we can use to set the color of styles easily.</ul>
+    <ul>- Added the "Point2D" class with overridden operations.</ul>
+    <ul><br /></ul>
+    
+    
+
+    <li>Scoreboard?</li>
+
+
 </ul>
 
