@@ -81,26 +81,14 @@ public class Snake(int id, string name, List<Point2D> body, Point2D facingDirect
     /// </summary>
     [JsonInclude]
     [JsonPropertyName("dc")]
-    public bool Disconnected { get;
-        private set
-        {
-            //TODO: animation or something?
-            field = value;
-        }
-    } = disconnected;
+    public bool Disconnected { get; private set; } = disconnected;
     
     /// <summary>
     /// Whether the player joined this frame.
     /// </summary>
     [JsonInclude]
     [JsonPropertyName("join")] 
-    public bool Joined { get;
-        private set
-        {
-            //TODO: animation or something?
-            field = value;
-        } 
-    }  = joined;
+    public bool Joined {get; private set;} = joined;
     
     /// <summary>
     /// Creates a traitless snake. Should only be used with JSON.
