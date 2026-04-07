@@ -39,17 +39,18 @@ public class Wall(Point2D p1, Point2D p2, int id) : IIsometricDrawable
     public Point2D P1 { get;
         private set
         {
-            if (P1.X + P1.Y > P2.X + P2.Y)
+            field = value;
+            
+            if (P1.Y + P1.X > P2.Y + P2.X)
             {
+                _max = P1;
                 _min = P2;
-                _max = value;
             }
             else
             {
-                _min = value;
                 _max = P2;
+                _min = P1;
             }
-            field = value;
         } 
     } = p1;
 
@@ -61,15 +62,17 @@ public class Wall(Point2D p1, Point2D p2, int id) : IIsometricDrawable
     public Point2D P2 { get;
         private set
         {
-            if (P1.X + P1.Y > P2.X + P2.Y)
+            field = value;
+            
+            if (P1.Y + P1.X > P2.Y + P2.X)
             {
-                _min = value;
                 _max = P1;
+                _min = P2;
             }
             else
             {
+                _max = P2;
                 _min = P1;
-                _max = value;
             }
         } 
     } = p2;
