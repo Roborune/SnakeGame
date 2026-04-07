@@ -37,17 +37,9 @@ public class World (Point2D worldSize)
         // Move camera position
         await context.SaveAsync();
         await context.TranslateAsync(500, 500);
+        
+        // Setup for drawing
         Snake playerSnake;
-        lock (Snakes)
-        {
-            playerSnake =  Snakes[id];
-        }
-        await context.TranslateAsync(-playerSnake.Body[^1].X, -playerSnake.Body[^1].Y);
-        
-        // Draw ground
-        await context.SetFillStyleAsync(await context.CreatePatternAsync(backgroundImage, RepeatPattern.Repeat));
-        await context.FillRectAsync(-worldSize.X * 0.5, -worldSize.Y * 0.5, worldSize.X, worldSize.Y);
-        
         List<IIsometricDrawable> drawables = new();
         List<Snake> snakes = new();
         
@@ -78,6 +70,7 @@ public class World (Point2D worldSize)
         // Snakes
         lock (Snakes)
         {
+            playerSnake =  Snakes[id];
             foreach (Snake snake in Snakes.Values)
             {
                 drawables.Add(snake);
@@ -99,6 +92,11 @@ public class World (Point2D worldSize)
                 drawables.Add(wall);
             }
         }
+        await context.TranslateAsync(-playerSnake.Body[^1].X, -playerSnake.Body[^1].Y);
+        
+        // Draw ground
+        await context.SetFillStyleAsync(await context.CreatePatternAsync(backgroundImage, RepeatPattern.Repeat));
+        await context.FillRectAsync(-worldSize.X * 0.5, -worldSize.Y * 0.5, worldSize.X, worldSize.Y);
 
         // Draw isometrics
         foreach (IIsometricDrawable drawable in drawables)
