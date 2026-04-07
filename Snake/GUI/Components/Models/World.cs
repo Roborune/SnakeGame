@@ -68,6 +68,8 @@ public class World (Point2D worldSize)
         }
         
         // Snakes
+        List<Snake> disconnected = new List<Snake>();
+        List<Snake> connected = new List<Snake>();
         lock (Snakes)
         {
             playerSnake =  Snakes[id];
@@ -76,18 +78,26 @@ public class World (Point2D worldSize)
                 drawables.Add(snake);
                 snakes.Add(snake);
 
-                if (snake.Died || snake.Disconnected)
+                if (snake.Died)
                 {
                     Animations.Add(new Particles(snake.Body[^1], _time, snake.GetSnakeColor(), 10, 3,
                         0, 10, 80));
-                    
-                    if (snake.Disconnected)
-                    {
-                        Snakes.Remove(snake.Id);
-                    }
                 }
+                if (snake.Disconnected)
+                {
+                    Animations.Add(new Particles(snake.Body[^1], _time, snake.GetSnakeColor(), 10, 3,
+                        0, 10, 80));
+                    disconnected.Add(snake);
+                }
+                if (snake.Joined)
+                {
+                    connected.Add(snake);
+                }
+            }
 
-                
+            foreach (Snake snake in disconnected)
+            {
+                Snakes.Remove(snake.Id);
             }
         }
         
