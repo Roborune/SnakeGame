@@ -1,12 +1,11 @@
 @page "/"
 @rendermode InteractiveServer
-@using System.Diagnostics
-@using System.Runtime.InteropServices
 @using Blazor.Extensions
 @using Blazor.Extensions.Canvas
 @using Blazor.Extensions.Canvas.Canvas2D
 @using System.Text.Json
 @using GUI.Components.Models
+@using Drawing
 @using Networking
 @inject IJSRuntime JsRuntime;
 
@@ -24,7 +23,7 @@
     }
 }
 
-<img @ref="_backgroundImage" src="images/images/Grass.png" hidden />
+<img @ref="_backgroundImage" src="images/images/Grass.png" hidden  alt=""/>
 
 <div id="snakeCanvas" style="position: fixed; width: 100%; height: 100%">
     <BECanvas Width="1000" Height="1000" @ref="_canvasReference"></BECanvas>
@@ -111,7 +110,7 @@
     /// </summary>
     private void NetworkLoop(NetworkConnection connection)
     {
-        while (connection?.IsConnected ?? false)
+        while (connection.IsConnected)
         {
             if (_world is null)
             {

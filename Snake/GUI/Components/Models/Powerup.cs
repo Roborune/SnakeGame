@@ -1,8 +1,8 @@
-﻿using System.Text.Json.Serialization;
-using Blazor.Extensions.Canvas.Canvas2D;
-using GUI.Components.Pages;
+﻿namespace GUI.Components.Models;
 
-namespace GUI.Components.Models;
+using System.Text.Json.Serialization;
+using Blazor.Extensions.Canvas.Canvas2D;
+using Pages.Drawing;
 
 /// <summary>
 /// A powerup collectable by the snake.

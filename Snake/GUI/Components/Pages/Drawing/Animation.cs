@@ -1,7 +1,7 @@
-﻿using Blazor.Extensions.Canvas.Canvas2D;
-using GUI.Components.Models;
+﻿namespace GUI.Components.Pages.Drawing;
 
-namespace GUI.Components.Pages;
+using Blazor.Extensions.Canvas.Canvas2D;
+using Models;
 
 /// <summary>
 /// Class that all animations inherit from.

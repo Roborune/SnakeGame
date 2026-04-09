@@ -1,10 +1,8 @@
-﻿using System.Text.Json.Serialization;
+﻿namespace GUI.Components.Models;
+
+using System.Text.Json.Serialization;
 using Blazor.Extensions.Canvas.Canvas2D;
-using GUI.Components.Pages;
-
-namespace GUI.Components.Models;
-
-
+using Pages.Drawing;
 
 /// <summary>
 /// Represents a wall in the world as spread between two points.

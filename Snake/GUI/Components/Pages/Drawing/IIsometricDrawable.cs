@@ -1,4 +1,4 @@
-﻿namespace GUI.Components.Pages;
+﻿namespace GUI.Components.Pages.Drawing;
 
 using Blazor.Extensions.Canvas.Canvas2D;
 

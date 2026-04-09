@@ -1,9 +1,9 @@
-﻿
+﻿namespace GUI.Components.Models;
+
 using System.Text.Json.Serialization;
 using Blazor.Extensions.Canvas.Canvas2D;
-using GUI.Components.Pages;
+using Pages.Drawing;
 
-namespace GUI.Components.Models;
 
 /// <summary>
 /// Represents a snake/player.

@@ -1,4 +1,4 @@
-﻿namespace GUI.Components.Pages;
+﻿namespace GUI.Components.Pages.Drawing;
 
 /// <summary>
 /// Represents a color. Can use ToString to convert to a usable style for Blazor.
@@ -40,11 +40,23 @@ public struct Color (int r, int g, int b)
     /// </summary>
     public Color() : this(255, 255, 255) { }
 
+    /// <summary>
+    /// Multiplies a color by a scalar component-wise.
+    /// </summary>
+    /// <param name="color">The color to multiply.</param>
+    /// <param name="value">The scalar to multiply the color by.</param>
+    /// <returns>The color scaled by the multiple.</returns>
     public static Color operator *(Color color, double value)
     {
         return new Color((int)(color.R * value), (int)(color.G * value), (int)(color.B * value));
     }
     
+    /// <summary>
+    /// Multiplies a color by a scalar component-wise.
+    /// </summary>
+    /// <param name="value">The scalar to multiply the color by.</param>
+    /// <param name="color">The color to multiply.</param>
+    /// <returns>The color scaled by the multiple.</returns>
     public static Color operator *(double value, Color color)
     {
         return color * value;

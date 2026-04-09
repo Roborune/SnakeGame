@@ -1,20 +1,52 @@
-using Blazor.Extensions.Canvas.Canvas2D;
-using GUI.Components.Pages;
-using Microsoft.AspNetCore.Components;
-using Networking;
-
 namespace GUI.Components.Models;
 
+using Blazor.Extensions.Canvas.Canvas2D;
+using Pages.Drawing;
+using Microsoft.AspNetCore.Components;
+
+
+/// <summary>
+/// Represents a world for snakes with all characteristics.
+/// </summary>
+/// <param name="worldSize">The size of the world.</param>
 public class World (Point2D worldSize)
 {
+    /// <summary>
+    /// The walls within the world indexed by id.
+    /// </summary>
     public Dictionary<int,Wall> Walls { get; } = new();
+    
+    /// <summary>
+    /// The snakes within the world indexed by id.
+    /// </summary>
     public Dictionary<int,Snake> Snakes { get; } = new();
+    
+    /// <summary>
+    /// The powerups within the world indexed by id.
+    /// </summary>
     public Dictionary<int, Powerup> Powerups { get; } = new();
+    
+    /// <summary>
+    /// The animations in the world.
+    /// </summary>
     private HashSet<Animation> Animations { get; } = new();
+    
+    /// <summary>
+    /// The currently displayed server messages.
+    /// </summary>
     private List<ServerMessage> ServerMessages { get; } = new();
     
+    /// <summary>
+    /// The current time (in frames).
+    /// </summary>
     private int _time;
     
+    /// <summary>
+    /// Draws the entire world on the screen centered at the snake with the given id.
+    /// </summary>
+    /// <param name="id">The id of the snake to center drawing at.</param>
+    /// <param name="context">The canvas to draw on.</param>
+    /// <param name="backgroundImage">The background texture.</param>
     public async Task DrawFrame(int id, Canvas2DContext context, ElementReference backgroundImage)
     {
         lock (Snakes)
