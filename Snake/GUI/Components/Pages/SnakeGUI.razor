@@ -47,6 +47,7 @@
     private Player? _player;
     private World? _world;
 
+    // On render, start all processes
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
@@ -59,12 +60,19 @@
         }
     }
     
+    /// <summary>
+    /// Handles keypresses from the page.
+    /// </summary>
+    /// <param name="key">The key pressed.</param>
     [JSInvokable]
     public void HandleKeyPress(string key)
     {
         _player?.SendPlayerInput(key);
     }
 
+    /// <summary>
+    /// Tries to connect to the currently inputted server. If that doesn't work, nothing happens.
+    /// </summary>
     private void TryConnect()
     {
         // Disconnect any connected
