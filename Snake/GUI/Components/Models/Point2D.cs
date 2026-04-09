@@ -1,10 +1,13 @@
-﻿namespace GUI.Components.Models;
+﻿// <authors> Josh Verhaaren and Roanan Hammons </authors>
+// <date> 4/9/2026 </date>
+
+namespace GUI.Components.Models;
 
 /// <summary>
 /// A point or direction on a 2D plane.
 /// </summary>
-/// <param name="x"></param>
-/// <param name="y"></param>
+/// <param name="x">The X coordinate of the point OR the X component of the vector.</param>
+/// <param name="y">The Y coordinate of the point OR the Y component of the vector.</param>
 public struct Point2D(int x, int y)
 {
     /// <summary>

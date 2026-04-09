@@ -1,4 +1,7 @@
-﻿namespace GUI.Components.Pages.Drawing;
+﻿// <authors> Josh Verhaaren and Roanan Hammons </authors>
+// <date> 4/9/2026 </date>
+
+namespace GUI.Components.Pages.Drawing;
 
 using Blazor.Extensions.Canvas.Canvas2D;
 

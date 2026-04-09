@@ -4,10 +4,10 @@
 // <authors> Josh Verhaaren and Roanan Hammons </authors>
 // <date> 3/24/2026 </date>
 
+namespace GUI.Components.Controllers;
+
 using System.Net.Sockets;
 using System.Text;
-
-namespace Networking;
 
 /// <summary>
 ///   Wraps the StreamReader/Writer/TcpClient together so we

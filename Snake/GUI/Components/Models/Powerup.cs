@@ -1,4 +1,7 @@
-﻿namespace GUI.Components.Models;
+﻿// <authors> Josh Verhaaren and Roanan Hammons </authors>
+// <date> 4/9/2026 </date>
+
+namespace GUI.Components.Models;
 
 using System.Text.Json.Serialization;
 using Blazor.Extensions.Canvas.Canvas2D;

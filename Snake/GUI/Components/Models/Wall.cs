@@ -1,4 +1,7 @@
-﻿namespace GUI.Components.Models;
+﻿// <authors> Josh Verhaaren and Roanan Hammons </authors>
+// <date> 4/9/2026 </date>
+
+namespace GUI.Components.Models;
 
 using System.Text.Json.Serialization;
 using Blazor.Extensions.Canvas.Canvas2D;
@@ -75,7 +78,14 @@ public class Wall(Point2D p1, Point2D p2, int id) : IIsometricDrawable
         } 
     } = p2;
     
+    /// <summary>
+    /// The leftmost/topmost point to draw the wall from.
+    /// </summary>
     private Point2D _min;
+    
+    /// <summary>
+    /// The rightmost/bottommost point to draw the wall from.
+    /// </summary>
     private Point2D _max;
     
     /// <summary>

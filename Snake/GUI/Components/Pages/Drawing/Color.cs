@@ -1,4 +1,7 @@
-﻿namespace GUI.Components.Pages.Drawing;
+﻿// <authors> Josh Verhaaren and Roanan Hammons </authors>
+// <date> 4/9/2026 </date>
+
+namespace GUI.Components.Pages.Drawing;
 
 /// <summary>
 /// Represents a color. Can use ToString to convert to a usable style for Blazor.

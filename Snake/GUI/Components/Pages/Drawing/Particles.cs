@@ -1,4 +1,7 @@
-﻿namespace GUI.Components.Pages.Drawing;
+﻿// <authors> Josh Verhaaren and Roanan Hammons </authors>
+// <date> 4/9/2026 </date>
+
+namespace GUI.Components.Pages.Drawing;
 
 using Blazor.Extensions.Canvas.Canvas2D;
 using Models;
@@ -8,11 +11,30 @@ using Models;
 /// </summary>
 public class Particles : Animation
 {
-    private int _duration;
-    private Color _color;
-    private int _gravity;
-    private int _radius;
-    private Particle[] _particles;
+    /// <summary>
+    /// The number of frames the particles last.
+    /// </summary>
+    private readonly int _duration;
+    
+    /// <summary>
+    /// The color of the particles.
+    /// </summary>
+    private readonly Color _color;
+    
+    /// <summary>
+    /// The gravity constant to apply to the particles.
+    /// </summary>
+    private readonly int _gravity;
+    
+    /// <summary>
+    /// The starting radius of each particle.
+    /// </summary>
+    private readonly int _radius;
+    
+    /// <summary>
+    /// The array of all particles in the system.
+    /// </summary>
+    private readonly Particle[] _particles;
     
     /// <summary>
     /// Creates a new particle group.

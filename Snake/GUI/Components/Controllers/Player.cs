@@ -1,15 +1,23 @@
-using System.Text.Json;
+// <authors> Josh Verhaaren and Roanan Hammons </authors>
+// <date> 4/9/2026 </date>
 
-namespace Networking;
+namespace GUI.Components.Controllers;
+
+using System.Text.Json;
 
 /// <summary>
 /// Handles inputs and connections for the client player.
 /// </summary>
 public class Player
 {
+    /// <summary>
+    /// The network connection the player is connected to.
+    /// </summary>
+    private readonly NetworkConnection _networkConnection;
     
-    NetworkConnection _networkConnection;
-    
+    /// <summary>
+    /// The snake ID of the player.
+    /// </summary>
     public int Id { get; private set; }
     
     /// <summary>
