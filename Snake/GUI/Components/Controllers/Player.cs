@@ -40,7 +40,7 @@ public class Player
     /// <summary>
     /// Sends player keypresses to server.
     /// </summary>
-    /// <param name="key"></param>
+    /// <param name="key">Inputted keyboard press.</param>
     public void SendPlayerInput(string key)
     {
         string direction = (key.ToLower()) switch
