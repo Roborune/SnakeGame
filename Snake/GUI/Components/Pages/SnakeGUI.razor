@@ -161,25 +161,34 @@
     /// </summary>
     private async void GameLoop()
     {
-        while (true)
+        try
         {
-            await _context!.BeginBatchAsync();
-            if (_player is not null && _world is not null )
+            while (_context is not null)
             {
-                await _world.DrawFrame(_player.Id, _context!, _backgroundImage);
+                await _context.BeginBatchAsync();
+                if (_player is not null && _world is not null)
+                {
+                    await _world.DrawFrame(_player.Id, _context, _backgroundImage);
+                }
+
+                if (!_connection?.IsConnected ?? false)
+                {
+                    await _context.SetFillStyleAsync(new Color(128, 128, 128) + "AA");
+                    await _context.FillRectAsync(100, 100, 800, 300);
+                    await _context.SetFillStyleAsync("White");
+                    await _context.SetTextAlignAsync(TextAlign.Center);
+                    await _context.SetFontAsync("75px arial");
+                    await _context.FillTextAsync("Server Disconnected", 500, 275);
+                }
+
+                await _context.EndBatchAsync();
+                await InvokeAsync(StateHasChanged);
+                await Task.Delay(20);
             }
-            if (!_connection?.IsConnected ?? false)
-            {              
-                await _context!.SetFillStyleAsync(new Color(128,128,128) + "AA");
-                await _context!.FillRectAsync(100, 100, 800, 300);
-                await _context!.SetFillStyleAsync("White");
-                await _context!.SetTextAlignAsync(TextAlign.Center);
-                await _context!.SetFontAsync("75px arial");
-                await _context!.FillTextAsync("Server Disconnected",500,275);
-            }
-            await _context!.EndBatchAsync();
-            await InvokeAsync(StateHasChanged);
-            await Task.Delay(20);
+        }
+        catch (JSException)
+        {
+            // If the page unloads, it may throw an error with the canvas being unloaded. Ignore it.
         }
     }
 
@@ -190,7 +199,7 @@
     /// <param name="id">Id of object.</param>
     /// <param name="value">Value to set.</param>
     /// <typeparam name="T">Type of object.</typeparam>
-    private void SetObjectSafe<T>(Dictionary<int, T> dictionary, int id, T? value)
+    private static void SetObjectSafe<T>(Dictionary<int, T> dictionary, int id, T? value)
     {
         if (value is null)
         {
