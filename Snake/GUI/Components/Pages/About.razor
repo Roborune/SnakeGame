@@ -6,30 +6,58 @@
 <p>By: Josh Verhaaren and Roanan Hammons</p>
 <br/>
 
-<h5>Design Decisions</h5>
+<h4>Design Decisions</h4>
 <ul style="max-width: 900px">
     <li>When deciding on how our game should look we decided on a cute colorful isometric feel.</li>
     <ul>
         <li>To achieve the isometric look we gave most objects two layers simulating depth.</li>
-        <li>The snakes were given rounded ends and big googly eyes, for the ascetic and to show which face the snake is facing.</li>
+        <li>The snakes were given rounded ends and big googly eyes, for the ascetic and to show which 
+            face the snake is facing.</li>
         <li>The textures and color scheme were kept simple and bright.</li>
+        <li>Particles are spawned when a snake dies or eats a powerup.</li>
+        <li>When players join or disconnect, a small message is displayed briefly on screen.</li>
+        <li>When there is a connection issue with the server, a message is displayed.</li>
     </ul>
     <br/>
     
-    <li>To handle rendering we created separate classes for each object, and then dealt with it in the "World" class</li>
+    <li>To handle rendering we created separate classes for each object, and then dealt with drawing in the "World" class</li>
     <ul>
-        <li>The world class holds all the objects that needed rendering, managing what layers
-            are drawn on top or bottom while managing some style optimizations.</li>
-        <li>All objects handled by the server were given their own class with their own respective draw methods.</li>
-        <li>Added an abstract "Animation" class for objects that had dynamic movement.</li>
-        <li>Added a "Particles" class which let us create multiple particle effects with varying gravity and force.</li>
-        <li>Added a "ServerMessage" class which allows for temporary text to be displayed, such as join or leaving messages.</li>
-        <li>Added a "Color" class in which we can use to set the color of styles easily.</li>
-        <li>Added the "Point2D" class with overridden operations.</li>
+        <li>The world class holds all the objects that needed rendering, manages what layers
+            are drawn on top or bottom, and handles deletion of unneeded visual elements.</li>
+        <li>All objects handled by the server are given their own class with their own respective draw methods.</li>
+        <li>Our hierarchical structure (in regards to drawing) is as follows:</li>
+        <ul>
+            <li>IIsometricDrawable (for isometric objects in the world)</li>
+            <ul>
+                <li>Powerup</li>
+                <li>Snake</li>
+                <li>World</li>
+            </ul>
+            <li>Animation (for objects that change state over time independent of the server)</li>
+            <ul>
+                <li>Particles</li>
+                <li>ServerMessage</li>
+            </ul>
+        </ul>
+        <li>Some other helpful classes/structs we have:</li>
+        <ul>
+            <li>Color: has an RGB value that can be converted to a string for use in drawing
+                very easily. These colors can also be modified using math.</li>
+            <li>Point2D: represents a point in 2D space. These points can be added and scaled.</li>
+            <li>Player: represents the player connection to the server. When created, it follows the protocol
+                to join the snake game including sending the username and receiving the ID. It also handles keypresses 
+                when they are sent from the view.</li>
+            <li>ControlCommand: represents a command for the snake server. The Player class sends these
+                on key press.</li>
+        </ul>
     </ul>
     
     <br/>
-
-    <li>Scoreboard?</li>
+</ul>
+<h5>Known Issues</h5>
+<ul>
+    <li>Sometimes the snakes don't spawn particles on death.</li>
+    <li>Sometimes messages aren't sent when a snake joins the game.</li>
+    <li>Reloading the page leaves an active snake on the server.</li>
 </ul>
 

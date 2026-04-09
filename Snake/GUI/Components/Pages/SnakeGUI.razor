@@ -101,8 +101,8 @@
             {
                 Disconnect();
             }
+            new Thread(() => NetworkLoop(_connection!)).Start();
         }
-        new Thread(() => NetworkLoop(_connection!)).Start();
     }
 
     /// <summary>
