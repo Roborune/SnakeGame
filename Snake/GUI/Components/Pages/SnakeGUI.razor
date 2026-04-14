@@ -149,6 +149,11 @@
                 {
                     Snake? snake = JsonSerializer.Deserialize<Snake>(message);
                     SetObjectSafe(_world.Snakes, snake?.Id ?? 0, snake);
+                    
+                    if (snake is not null)
+                    {
+                        _gameSession?.UpdatePlayerData(snake);
+                    }
                 }
                 catch // If it is a wall
                 {
