@@ -44,6 +44,7 @@
     private string _name = "KoolKid89";
     
     private NetworkConnection? _connection;
+    private GameSession? _gameSession;
     private Player? _player;
     private World? _world;
 
@@ -96,6 +97,7 @@
             if (int.TryParse(_connection.ReadLine(), out int worldSize))
             {
                 _world = new World(new Point2D(worldSize, worldSize));
+                _gameSession = new GameSession();
             }
             else // Invalid info -- disconnect. 
             {
@@ -111,6 +113,7 @@
     private void Disconnect()
     {
         _connection?.Disconnect();
+        _gameSession?.Dispose();
     }
 
     /// <summary>
